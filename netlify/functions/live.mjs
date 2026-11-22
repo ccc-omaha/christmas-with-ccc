@@ -28,11 +28,31 @@ export function inWindow(cfg, now = new Date()) {
 
 // YouTube's /live page is the current broadcast's watch page while live.
 // Otherwise it is the channel page or an upcoming stream (isLiveNow false).
+// YouTube changes its markup and serves servers slightly different HTML than
+// browsers, so the video id is read from several places, not just one tag.
 export function parse(html) {
-  const live = /"isLiveNow":\s*true/.test(html);
-  const id = (html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/) || [])[1];
+  const live = /"isLiveNow"\s*:\s*true/.test(html) || /"isLive"\s*:\s*true/.test(html) && !/"isUpcoming"\s*:\s*true/.test(html);
+  const pick = re => (html.match(re) || [])[1];
+  const id =
+    pick(/<link[^>]+rel="canonical"[^>]+href="https?:\/\/(?:www\.|m\.)?youtube\.com\/watch\?v=([\w-]{11})/) ||
+    pick(/<link[^>]+href="https?:\/\/(?:www\.|m\.)?youtube\.com\/watch\?v=([\w-]{11})"[^>]+rel="canonical"/) ||
+    pick(/<meta[^>]+property="og:url"[^>]+content="https?:\/\/(?:www\.|m\.)?youtube\.com\/watch\?v=([\w-]{11})/) ||
+    pick(/<meta[^>]+itemprop="(?:videoId|identifier)"[^>]+content="([\w-]{11})"/) ||
+    pick(/"videoDetails"\s*:\s*\{\s*"videoId"\s*:\s*"([\w-]{11})"/);
   return live && id ? { live: true, id } : { live: false };
 }
+
+// What YouTube actually sent, for /api/live?debug=1 (no personal data).
+const diagnose = (r, html) => ({
+  status: r.status,
+  finalUrl: r.url,
+  bytes: html.length,
+  title: (html.match(/<title>([^<]*)<\/title>/) || [])[1] || "",
+  isLiveNow: (html.match(/"isLiveNow"\s*:\s*(true|false)/) || [])[1] || "missing",
+  canonical: (html.match(/<link[^>]+rel="canonical"[^>]*>/) || [])[0] || "missing",
+  consentWall: /consent\.youtube\.com|consent\.google\.com/.test(r.url + html.slice(0, 5000)),
+  botCheck: /confirm you.re not a bot|unusual traffic/i.test(html),
+});
 
 export default async request => {
   try {
@@ -48,8 +68,14 @@ export default async request => {
       },
       signal: AbortSignal.timeout(8000),
     });
-    return reply({ ...parse(await r.text()), checked: true });
+    const html = await r.text();
+    const debug = new URL(request.url).searchParams.has("debug");
+    return debug
+      ? new Response(JSON.stringify({ ...parse(html), checked: true, ...diagnose(r, html) }), { headers: { "content-type": "application/json", "cache-control": "no-store" } })
+      : reply({ ...parse(html), checked: true });
   } catch (e) {
+    if (new URL(request.url).searchParams.has("debug"))
+      return new Response(JSON.stringify({ live: false, reason: "error", error: String(e) }), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
     return reply({ live: false, reason: "error" });
   }
 };
