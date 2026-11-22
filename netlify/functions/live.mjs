@@ -2,6 +2,13 @@
 // right now, and which video to play. Settings and stream times come from
 // /live.json (written by build.mjs from Pages CMS). Netlify's CDN caches the
 // answer for 60 seconds, and YouTube is only checked inside a stream window.
+//
+// YouTube shows servers like Netlify's a "confirm you're not a bot" page
+// instead of the channel's /live page, so the check uses the official
+// YouTube Data API (Netlify env var YOUTUBE_API_KEY). Each check costs 2 of
+// the 10,000 free daily quota units. Without a key it falls back to the
+// /live page, which only works when YouTube doesn't challenge the server.
+// /api/live?debug=1 shows what YouTube returned.
 
 const HEADERS = {
   "content-type": "application/json",
@@ -42,41 +49,65 @@ export function parse(html) {
   return live && id ? { live: true, id } : { live: false };
 }
 
-// What YouTube actually sent, for /api/live?debug=1 (no personal data).
-const diagnose = (r, html) => ({
-  status: r.status,
-  finalUrl: r.url,
-  bytes: html.length,
-  title: (html.match(/<title>([^<]*)<\/title>/) || [])[1] || "",
-  isLiveNow: (html.match(/"isLiveNow"\s*:\s*(true|false)/) || [])[1] || "missing",
-  canonical: (html.match(/<link[^>]+rel="canonical"[^>]*>/) || [])[0] || "missing",
-  consentWall: /consent\.youtube\.com|consent\.google\.com/.test(r.url + html.slice(0, 5000)),
-  botCheck: /confirm you.re not a bot|unusual traffic/i.test(html),
-});
+const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+const KEY = process.env.YOUTUBE_API_KEY || "";
+const yt = async (resource, params) => {
+  const r = await fetch(`https://www.googleapis.com/youtube/v3/${resource}?${new URLSearchParams({ ...params, key: KEY })}`, { signal: AbortSignal.timeout(6000) });
+  const j = await r.json();
+  if (j.error) throw new Error(`${resource}: ${j.error.message}`);
+  return j;
+};
+
+// Channel id (UC...) from whatever link staff paste. Cached per function instance.
+const ids = new Map();
+async function channelId(link) {
+  const direct = (String(link).match(/\/channel\/(UC[\w-]{22})/) || [])[1];
+  if (direct) return direct;
+  if (ids.has(link)) return ids.get(link);
+  const handle = (String(link).match(/youtube\.com\/@([\w.-]+)/i) || [])[1];
+  const user = (String(link).match(/youtube\.com\/(?:c|user)\/([\w.-]+)/i) || [])[1];
+  const j = handle ? await yt("channels", { part: "id", forHandle: "@" + handle })
+    : await yt("channels", { part: "id", forUsername: user || "" });
+  const id = j.items?.[0]?.id;
+  if (!id) throw new Error("channel not found");
+  ids.set(link, id);
+  return id;
+}
+
+// Live broadcasts land in the channel's uploads playlist once they start.
+// Read the newest few (1 unit), then ask which one is live right now (1 unit).
+export function pickLive(videos) {
+  const v = (videos.items || []).find(v => v.snippet?.liveBroadcastContent === "live" && !v.liveStreamingDetails?.actualEndTime);
+  return v ? v.id : null;
+}
+async function viaApi(link) {
+  const ch = await channelId(link);
+  const pl = await yt("playlistItems", { part: "contentDetails", playlistId: "UU" + ch.slice(2), maxResults: "6" });
+  const recent = (pl.items || []).map(i => i.contentDetails.videoId).join(",");
+  if (!recent) return { live: false };
+  const id = pickLive(await yt("videos", { part: "snippet,liveStreamingDetails", id: recent }));
+  return id ? { live: true, id } : { live: false };
+}
+
+async function viaPage(link) {
+  const r = await fetch(liveUrl(link), { headers: { "user-agent": UA, "accept-language": "en-US,en;q=0.9", cookie: "CONSENT=YES+1; SOCS=CAI" }, signal: AbortSignal.timeout(8000) });
+  const html = await r.text();
+  return { ...parse(html), ...(/confirm you.re not a bot|unusual traffic/i.test(html) ? { blockedByYouTube: true } : {}) };
+}
 
 export default async request => {
+  const debug = new URL(request.url).searchParams.has("debug");
+  const out = body => debug
+    ? new Response(JSON.stringify(body), { headers: { "content-type": "application/json", "cache-control": "no-store" } })
+    : reply(body);
   try {
     const cfg = await (await fetch(new URL("/live.json", request.url))).json();
-    const url = cfg.on ? liveUrl(cfg.channel) : null;
-    if (!url) return reply({ live: false, reason: "off" });
-    if (!inWindow(cfg)) return reply({ live: false, reason: "outside stream times" });
-    const r = await fetch(url, {
-      headers: {
-        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
-        "accept-language": "en-US,en;q=0.9",
-        cookie: "CONSENT=YES+1; SOCS=CAI",
-      },
-      signal: AbortSignal.timeout(8000),
-    });
-    const html = await r.text();
-    const debug = new URL(request.url).searchParams.has("debug");
-    return debug
-      ? new Response(JSON.stringify({ ...parse(html), checked: true, ...diagnose(r, html) }), { headers: { "content-type": "application/json", "cache-control": "no-store" } })
-      : reply({ ...parse(html), checked: true });
+    if (!cfg.on || !liveUrl(cfg.channel)) return out({ live: false, reason: "off" });
+    if (!inWindow(cfg) && !debug) return out({ live: false, reason: "outside stream times" });
+    const r = KEY ? await viaApi(cfg.channel) : await viaPage(cfg.channel);
+    return out({ live: !!(r.live && r.id), ...(r.live && r.id ? { id: r.id } : {}), checked: true, ...(debug ? { via: KEY ? "youtube-api" : "page (no YOUTUBE_API_KEY set)", ...r } : {}) });
   } catch (e) {
-    if (new URL(request.url).searchParams.has("debug"))
-      return new Response(JSON.stringify({ live: false, reason: "error", error: String(e) }), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
-    return reply({ live: false, reason: "error" });
+    return out({ live: false, reason: "error", ...(debug ? { error: String(e && e.message || e) } : {}) });
   }
 };
 

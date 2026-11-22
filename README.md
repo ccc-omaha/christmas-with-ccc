@@ -42,6 +42,13 @@ answer for 60 seconds, so YouTube is checked about once a minute in total.
 Test it any time with `https://christmaswithccc.com/?live=` plus a YouTube video ID or link.
 Turn it off in Pages CMS: 5. Watch online → Live bar on.
 
+YouTube blocks servers from reading the channel's /live page ("confirm you're
+not a bot"), so the check uses the official YouTube Data API. It needs a
+`YOUTUBE_API_KEY` environment variable in Netlify (Google Cloud → APIs &
+Services → enable YouTube Data API v3 → Credentials → API key). Each check
+uses 2 of the 10,000 free daily units. `/api/live?debug=1` shows what
+YouTube answered and works outside stream times too.
+
 ## Stats
 Private counts at https://christmaswithccc.com/stats/ (needs the STATS_KEY
 environment variable in Netlify; enter that key on the page). `public/t.js`
