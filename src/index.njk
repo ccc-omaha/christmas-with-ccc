@@ -157,10 +157,11 @@ p{margin:0 0 16px}
 .brand img{height:42px;width:auto}
 @media (max-width:560px){.brand img{height:31px}}
 .nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:0}
-.nav ul a{color:var(--cream);text-decoration:none;font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;opacity:.82}
+.nav ul a{color:var(--cream);text-decoration:none;white-space:nowrap;font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;opacity:.82}
 .nav ul a:hover{opacity:1;color:var(--gold-2)}
-.nav .btn{min-height:40px;padding:9px 18px;font-size:13px}
-@media (max-width:900px){.nav ul{display:none}}
+.nav .btn{min-height:40px;padding:9px 18px;font-size:13px;white-space:nowrap}
+/* Links only show when there is room for all four on one line; below that the logo and Plan your visit carry the nav */
+@media (max-width:1180px){.nav ul{display:none}}
 
 /* ---------- hero ---------- */
 #hero{min-height:100svh;min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;overflow:hidden}
@@ -182,6 +183,17 @@ p{margin:0 0 16px}
   .hero-meta{align-items:center;margin-top:22px}
   .hero-copy .btns{justify-content:center;margin-top:20px}
   .magi-wrap{order:2;height:min(54vh,520px);margin:10px 0 0 -6vw}
+  .cue{display:none}
+}
+/* Short, wide screens (unfolded phones, landscape tablets, small laptops): keep the magi's crowns clear of the nav
+   and keep the hero copy and scroll cue from colliding */
+@media (min-width:901px) and (max-height:860px){
+  .magi-wrap{height:min(94vh,calc(100vh - 92px))}
+  @supports (height:100svh){.magi-wrap{height:min(94svh,calc(100svh - 92px))}}
+  .hero-copy{padding:96px var(--pad) 48px 0}
+  .wordmark{width:min(100%,560px)}
+  .hero-meta{margin-top:24px}
+  .hero-copy .btns{margin-top:20px}
   .cue{display:none}
 }
 
@@ -400,7 +412,7 @@ body.no-pin .gcard{scroll-snap-align:center}
 /* ---------- live bar (only appears while YouTube is live) ---------- */
 html.is-live{--lb:42px}
 html.is-live .nav{top:var(--lb)}
-@media (min-width:901px){html.is-live .nav ul{visibility:hidden}}
+@media (min-width:1181px){html.is-live .nav ul{visibility:hidden}}
 #live{position:fixed;top:0;left:0;right:0;z-index:96;transition:transform .5s cubic-bezier(.2,.8,.2,1);transform:translateY(-110%)}
 #live[hidden]{display:none}
 html.is-live #live{transform:none}
