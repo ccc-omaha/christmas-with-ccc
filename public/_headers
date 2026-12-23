@@ -7,3 +7,6 @@
 
 /assets/email/invite.html
   X-Robots-Tag: noindex
+
+/assets/email/invite-2.html
+  X-Robots-Tag: noindex
