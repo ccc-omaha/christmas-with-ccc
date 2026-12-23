@@ -286,6 +286,8 @@ p{margin:0 0 16px}
 
 /* ---------- online ---------- */
 #online{padding:14vh 0}
+#photobooth{padding:12vh 0}
+.booth-shot{display:block;width:100%;height:auto;box-shadow:0 24px 60px rgba(8,0,16,.55)}
 .online-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,4vw,56px);align-items:center}
 @media (max-width:860px){.online-grid{grid-template-columns:1fr}}
 .small{font-size:14px;color:var(--muted)}
@@ -488,7 +490,8 @@ html.is-live #live{transform:none}
   <a class="brand" href="#hero" aria-label="Christ Community Church, back to top"><img src="assets/ccc-logo-cream.svg" alt="Christ Community Church" width="1769" height="288"></a>
   <ul>
     <li><a href="#services">Services</a></li>
-    <li><a href="#expect">What to expect</a></li>
+    {% if photobooth.show %}<li><a href="#photobooth">Photos</a></li>
+    {% endif %}<li><a href="#expect">What to expect</a></li>
     <li><a href="#online">Watch online</a></li>
     <li><a href="#invite">Invite</a></li>
   </ul>
@@ -608,7 +611,23 @@ html.is-live #live{transform:none}
     </div>
   </section>
 
-  <!-- EXPECT -->
+  {% if photobooth.show %}<!-- PHOTO BOOTH -->
+  <section id="photobooth" data-way aria-labelledby="pb-h">
+    <div class="wrap online-grid">
+      <div>
+        <p class="eyebrow reveal">{{ photobooth.eyebrow }}</p>
+        <h2 id="pb-h" class="reveal d1">{{ photobooth.heading | md }}</h2>
+        <p class="lede reveal d2">{{ photobooth.lede | md }}</p>
+        <div class="btns reveal d3">
+          <a class="btn primary" href="{{ photobooth.galleryUrl }}" target="_blank" rel="noopener">{{ photobooth.buttonText }}</a>
+        </div>
+        {% if photobooth.note %}<p class="small reveal d4" style="margin-top:18px">{{ photobooth.note | md }}</p>{% endif %}
+      </div>
+      {% if boothImg %}<img class="booth-shot reveal d2" src="{{ photobooth.image | replace("/assets/", "assets/") }}" width="{{ boothImg.width }}" height="{{ boothImg.height }}" alt="{{ photobooth.imageAlt }}" loading="lazy" decoding="async">{% endif %}
+    </div>
+  </section>
+
+  {% endif %}<!-- EXPECT -->
   <section id="expect" data-way aria-labelledby="exp-h">
     <div class="wrap">
       <p class="eyebrow reveal">{{ expect.eyebrow }}</p>

@@ -8,13 +8,14 @@ The sidebar follows the page from top to bottom:
 
 1. Service times (enter once; cards, calendar buttons, invite options and Google event listings update automatically)
 2. Top of page and story
-3. What to expect
-4. Photo gallery
-5. Watch online
-6. FAQ
-7. Invite
-8. Closing (Bethlehem)
-9. Links, sharing and Google
+3. Photo booth
+4. What to expect
+5. Photo gallery
+6. Watch online
+7. FAQ
+8. Invite
+9. Closing (Bethlehem)
+10. Links, sharing and Google
 
 Hand-written text that mentions times (FAQ answers, Google description,
 text-a-friend message, social preview graphics) needs updating by hand.
@@ -33,14 +34,19 @@ serves the wide share graphic to social crawlers (Facebook, LinkedIn, X,
 Slack...) and the tall 4:5 graphic to iMessage, Android texting and everyone
 else. No need to share /share anymore.
 
+## Photo booth
+The section links to the SmugMug gallery set in Pages CMS: 3. Photo booth.
+The short link christmaswithccc.com/photos goes to the same gallery (for signs
+and QR codes) and keeps working even when the section is hidden.
+
 ## Live bar
-While the YouTube channel in section 5 is live, a bar with a tassel appears
+While the YouTube channel in section 6 is live, a bar with a tassel appears
 across the top of the page; clicking it slides down the stream. The page asks
 `/api/live` (`netlify/functions/live.mjs`) once a minute, but only from 5 minutes before
 to 75 minutes after each Christmas service and each weekly stream time. Netlify caches that
 answer for 60 seconds, so YouTube is checked about once a minute in total.
 Test it any time with `https://christmaswithccc.com/?live=` plus a YouTube video ID or link.
-Turn it off in Pages CMS: 5. Watch online → Live bar on.
+Turn it off in Pages CMS: 6. Watch online → Live bar on.
 
 YouTube blocks servers from reading the channel's /live page ("confirm you're
 not a bot"), so the check uses the official YouTube Data API. It needs a

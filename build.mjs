@@ -13,7 +13,7 @@ const TZ = "America/Chicago";
 
 const read = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
 const C = Object.fromEntries(
-  ["settings", "top", "services", "expect", "gallery", "online", "faq", "invite", "closing"]
+  ["settings", "top", "services", "photobooth", "expect", "gallery", "online", "faq", "invite", "closing"]
     .map(n => [n, read(`content/${n}.json`)])
 );
 const schemaBase = read("src/schema-base.json");
@@ -111,6 +111,7 @@ for (const [i, ph] of (C.gallery.photos || []).filter(p => p && p.image).entries
   photos.push({ i, src: ph.image.replace(/^\//, ""), alt: ph.alt || "", cap: ph.caption || "", portrait: height > width, small: small.replace(/^\//, ""), smallW: sm.width, smallH: sm.height });
 }
 const shareTall = await meta(C.settings.shareImageTall);
+const boothImg = C.photobooth.image ? await meta(C.photobooth.image) : null;
 const shareWide = await meta(C.settings.shareImageWide);
 
 /* ---------- structured data ---------- */
@@ -137,7 +138,7 @@ env.addFilter("jsonscript", v => new nunjucks.runtime.SafeString(jsonscript(v)))
 env.addFilter("nbspdots", t => new nunjucks.runtime.SafeString(esc(t).replace(/ · /g, " &nbsp;·&nbsp; ")));
 
 const ctx = {
-  site: SITE, ...C, liveCfg, nights, allServices, defaultService, heroWhen, photos, shareTall, shareWide, jsonld,
+  site: SITE, ...C, liveCfg, nights, allServices, defaultService, heroWhen, photos, boothImg, shareTall, shareWide, jsonld,
   jsdata: {
     photos: photos.map(p => ({ src: p.src, alt: p.alt, cap: p.cap })),
     defaultService, inviteMessage: C.invite.message, calendarDescription: C.settings.calendarDescription,
@@ -149,6 +150,9 @@ write("index.html", env.render("index.njk", ctx));
 write("text/index.html", env.render("text.njk", ctx));
 write("share/index.html", env.render("share.njk", ctx));
 write("live.json", JSON.stringify(liveCfg));
+
+// Short link for the sign at the booth: christmaswithccc.com/photos
+if (/^https:\/\/\S+$/.test(C.photobooth.galleryUrl || "")) write("_redirects", `/photos ${C.photobooth.galleryUrl} 302\n`);
 
 const today = new Date().toISOString().slice(0, 10);
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>

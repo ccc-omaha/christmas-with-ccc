@@ -6,7 +6,7 @@ import { getStore } from "@netlify/blobs";
 import { createHash, randomBytes } from "node:crypto";
 
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|headless|lighthouse|python|curl|wget|monitor/i;
-const EVENTS = new Set(["pv", "plan_visit", "directions", "calendar", "invite", "watch", "social", "candle", "live_open", "quest"]);
+const EVENTS = new Set(["pv", "plan_visit", "directions", "calendar", "invite", "watch", "social", "candle", "live_open", "quest", "photos"]);
 const slug = s => String(s || "").toLowerCase().replace(/[^a-z0-9.-]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "none";
 const day = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
 

@@ -27,6 +27,7 @@
     if (!a) return;
     const href = a.getAttribute('href') || '', where = (a.closest('section[id],header[id],footer') || {}).id || 'footer';
     if (a.matches('[data-open-in-church-center-modal]')) send('plan_visit', where);
+    else if (where === 'photobooth' && /^https/.test(href)) send('photos', 'gallery');
     else if (/google\.com\/maps/.test(href)) send('directions');
     else if (/calendar\.google\.com/.test(href)) send('calendar', 'google');
     else if (/Apple or Outlook/.test(a.textContent)) send('calendar', 'ics');
