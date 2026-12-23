@@ -23,6 +23,3 @@
 /assets/email/mark-letter-text.html
   X-Robots-Tag: noindex
 
-/assets/sm/*
-  Access-Control-Allow-Origin: *
-  X-Robots-Tag: noindex
