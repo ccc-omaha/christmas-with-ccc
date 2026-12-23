@@ -51,24 +51,33 @@ export function pickSize(d) {
   return null;
 }
 
+// The newest photo in one gallery, or null if it has none yet.
+// Also used by album-cover.mjs.
+export async function latest(link) {
+  const uri = await album(link), count = 100;
+  const first = await get(`${uri}!images`, { start: 1, count });
+  const images = [...(first.AlbumImage || [])], total = first.Pages?.Total || images.length;
+  const starts = [];
+  for (let s = count + 1; s <= Math.min(total, 2000); s += count) starts.push(s);
+  for (const p of await Promise.all(starts.map(start => get(`${uri}!images`, { start, count })))) images.push(...(p.AlbumImage || []));
+  const img = newest(images);
+  if (!img) return null;
+  const details = await get(img.Uris?.ImageSizeDetails?.Uri || `/api/v2/image/${img.ImageKey}-0!sizedetails`);
+  const size = pickSize(details.ImageSizeDetails);
+  if (!size) throw new Error("The photo has no viewable size");
+  return { id: img.ImageKey, ...size, total, uploaded: img.DateTimeUploaded };
+}
+
 export default async request => {
   const debug = new URL(request.url).searchParams.has("debug");
   try {
     if (!process.env.SMUGMUG_API_KEY) throw new Error("SMUGMUG_API_KEY isn't set in Netlify");
     const cfg = await (await fetch(new URL("/booth.json", request.url))).json();
     if (!cfg.on) throw new Error("Turned off in Pages CMS");
-    const uri = await album(cfg.gallery), count = 100;
-    const first = await get(`${uri}!images`, { start: 1, count });
-    const images = [...(first.AlbumImage || [])], total = first.Pages?.Total || images.length;
-    const starts = [];
-    for (let s = count + 1; s <= Math.min(total, 2000); s += count) starts.push(s);
-    for (const p of await Promise.all(starts.map(start => get(`${uri}!images`, { start, count })))) images.push(...(p.AlbumImage || []));
-    const img = newest(images);
-    if (!img) return reply(debug ? { problem: "The gallery has no photos yet" } : {});
-    const details = await get(img.Uris?.ImageSizeDetails?.Uri || `/api/v2/image/${img.ImageKey}-0!sizedetails`);
-    const size = pickSize(details.ImageSizeDetails);
-    if (!size) throw new Error("The photo has no viewable size");
-    return reply({ id: img.ImageKey, ...size, ...(debug ? { total, uploaded: img.DateTimeUploaded } : {}) });
+    const photo = await latest(cfg.gallery);
+    if (!photo) return reply(debug ? { problem: "The gallery has no photos yet" } : {});
+    const { total, uploaded, ...rest } = photo;
+    return reply({ ...rest, ...(debug ? { total, uploaded } : {}) });
   } catch (e) {
     return reply({ error: true, ...(debug ? { problem: String(e.message || e) } : {}) });
   }

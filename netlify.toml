@@ -4,3 +4,7 @@
 
 [build.environment]
   NODE_VERSION = "20"
+
+# Lets album-cover.mjs crop SmugMug photos for the album cards
+[images]
+  remote_images = ["https://photos\\.smugmug\\.com/.*"]
