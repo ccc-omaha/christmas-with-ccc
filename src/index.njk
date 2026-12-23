@@ -173,6 +173,10 @@ p{margin:0 0 16px}
 .hero-meta{margin-top:34px;display:flex;flex-direction:column;gap:6px}
 .hero-meta .when{font-family:var(--serif);font-size:clamp(22px,2.1vw,30px);line-height:1.2}
 .hero-meta .where{font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-2);font-weight:600}
+.hero-photo{display:inline-flex;align-items:center;gap:10px;min-height:48px;margin-top:10px;padding:0 6px;color:var(--gold-2);font-weight:600;font-size:16px;text-decoration:none}
+.hero-photo svg{width:22px;height:22px;flex:none}
+.hero-photo span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.hero-photo:hover{color:var(--cream)}
 .cue{position:absolute;left:76%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--muted);text-decoration:none;z-index:6}
 .cue span.line{width:1px;height:44px;background:linear-gradient(var(--gold-2),transparent);animation:cue 2.2s ease-in-out infinite;transform-origin:top}
 @keyframes cue{0%{transform:scaleY(0);opacity:1}60%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
@@ -545,6 +549,7 @@ html.is-live #live{transform:none}
         <a class="btn primary" href="#services">Find a service</a>
         <a class="btn ghost" href="#online">Watch online</a>
       </div>
+      {% if photobooth.show and photobooth.heroLink %}<a class="hero-photo" href="#photobooth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l1.6-2.5h6.8L17 8h4v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg><span>{{ photobooth.heroLink }}</span></a>{% endif %}
     </div>
     <a class="cue" href="#story"><span>{{ top.scrollCue }}</span><span class="line"></span></a>
   </section>
