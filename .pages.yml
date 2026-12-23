@@ -175,8 +175,10 @@ content:
       - {name: buttonText, label: Button text, type: string, description: The words on the gold button.}
       - {name: galleryUrl, label: Photo gallery link, type: string, required: true, description: "The SmugMug gallery. Used by the gold button and by the short link christmaswithccc.com/photos.", pattern: {regex: "^https://[^ ]+$", message: "Paste the full link, starting with https://"}}
       - {name: note, label: Small note, type: text, description: The small line under the button.}
-      - {name: image, label: Picture, type: image, description: The framed sample photo beside the text.}
-      - {name: imageAlt, label: Picture description, type: string, description: Describes the picture for people using screen readers.}
+      - {name: livePhoto, label: Show the newest gallery photo, type: boolean, description: "On: the picture updates by itself with the newest photo in the gallery, about a minute after it uploads. Deleting a photo from the gallery removes it here too. Off: always shows the sample picture below."}
+      - {name: liveLabel, label: Label under the newest photo, type: string, description: Small line under the picture while it shows a gallery photo.}
+      - {name: image, label: Sample picture, type: image, description: "Shown until the gallery has its first photo, or whenever the newest photo is turned off."}
+      - {name: imageAlt, label: Sample picture description, type: string, description: Describes the sample picture for people using screen readers.}
 
   # ---------------------------------------------------------------
   - name: expect

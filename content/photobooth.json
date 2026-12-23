@@ -6,6 +6,8 @@
   "buttonText": "Find your photo",
   "galleryUrl": "https://cccomaha.smugmug.com/2026/EVENTS/Christmas-2026/Photobooth-Photos",
   "note": "New photos are added throughout every service. Don’t see yours yet? Check back in a few minutes.",
+  "livePhoto": true,
+  "liveLabel": "Fresh from the photo booth",
   "image": "/assets/photo-booth-frame.webp",
   "imageAlt": "A smiling family in front of a Christmas tree, inside a purple and gold Christmas with CCC photo frame"
 }

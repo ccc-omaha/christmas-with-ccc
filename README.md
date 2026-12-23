@@ -39,6 +39,12 @@ The section links to the SmugMug gallery set in Pages CMS: 3. Photo booth.
 The short link christmaswithccc.com/photos goes to the same gallery (for signs
 and QR codes) and keeps working even when the section is hidden.
 
+The picture shows the newest photo in that gallery (`netlify/functions/latest-photo.mjs`),
+usually within a minute or so of the upload. It needs a `SMUGMUG_API_KEY`
+environment variable in Netlify (the key only, not the secret). Until then, or if
+the gallery is empty or SmugMug is down, the sample picture stays up.
+`/api/latest-photo?debug=1` says what's wrong.
+
 ## Live bar
 While the YouTube channel in section 6 is live, a bar with a tassel appears
 across the top of the page; clicking it slides down the stream. The page asks

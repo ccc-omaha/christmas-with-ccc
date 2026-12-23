@@ -154,6 +154,9 @@ write("live.json", JSON.stringify(liveCfg));
 // Short link for the sign at the booth: christmaswithccc.com/photos
 if (/^https:\/\/\S+$/.test(C.photobooth.galleryUrl || "")) write("_redirects", `/photos ${C.photobooth.galleryUrl} 302\n`);
 
+// What /api/latest-photo reads to find the newest photo
+write("booth.json", JSON.stringify({ on: !!(C.photobooth.show && C.photobooth.livePhoto), gallery: C.photobooth.galleryUrl || "" }));
+
 const today = new Date().toISOString().slice(0, 10);
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
