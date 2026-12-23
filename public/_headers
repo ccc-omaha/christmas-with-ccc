@@ -16,3 +16,9 @@
 
 /assets/email/invite-4.html
   X-Robots-Tag: noindex
+
+/assets/email/mark-letter.html
+  X-Robots-Tag: noindex
+
+/assets/email/mark-letter-text.html
+  X-Robots-Tag: noindex
